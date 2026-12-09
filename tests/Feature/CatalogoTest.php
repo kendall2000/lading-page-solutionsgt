@@ -144,13 +144,22 @@ class CatalogoTest extends TestCase
             'nombre' => 'Juan Pérez', 'telefono' => '00000000', 'correo' => 'prueba@yopmail.com',
         ])->assertSessionHasErrors(['telefono', 'correo']);
 
-        // Con datos reales, guarda el prospecto y envía el correo con credenciales.
+        // Con datos reales (Guatemala +502), guarda el prospecto con prefijo internacional y envía el correo.
         $this->post('/sistemas/nexus-erp/demo-acceso', [
-            'nombre' => 'María López', 'empresa' => 'Comercial GT', 'telefono' => '5512 3456', 'correo' => 'maria@gmail.com',
+            'nombre' => 'María López', 'empresa' => 'Comercial GT', 'codigo_pais' => '502', 'telefono' => '5512 3456', 'correo' => 'maria@gmail.com',
         ])->assertSessionHasNoErrors()->assertSessionHas('demo_enviado', 'maria@gmail.com');
 
         $this->assertDatabaseHas('mensajes_contacto', [
-            'tipo' => 'demo', 'sistema_id' => $sistema->id, 'correo' => 'maria@gmail.com', 'telefono' => '5512 3456', 'estado' => 'atendido',
+            'tipo' => 'demo', 'sistema_id' => $sistema->id, 'correo' => 'maria@gmail.com', 'telefono' => '+502 55123456', 'estado' => 'atendido',
+        ]);
+
+        // También acepta otros países (ej. México +52).
+        $this->post('/sistemas/nexus-erp/demo-acceso', [
+            'nombre' => 'Carlos Ruiz', 'codigo_pais' => '52', 'telefono' => '55 4321 9876', 'correo' => 'carlos@gmail.com',
+        ])->assertSessionHasNoErrors()->assertSessionHas('demo_enviado', 'carlos@gmail.com');
+
+        $this->assertDatabaseHas('mensajes_contacto', [
+            'tipo' => 'demo', 'sistema_id' => $sistema->id, 'correo' => 'carlos@gmail.com', 'telefono' => '+52 5543219876',
         ]);
 
         Mail::assertSent(CorreoPlantilla::class, function (CorreoPlantilla $mail) {

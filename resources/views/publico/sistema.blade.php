@@ -115,7 +115,7 @@
                     <p class="text-700 mb-0">
                         {{ $sistema->demo_publico
                             ? 'Entra con cualquiera de estos perfiles para explorar el sistema por dentro.'
-                            : 'Perfiles disponibles en la demo. Deja tu WhatsApp y correo real para recibir las credenciales al instante.' }}
+                            : 'Perfiles disponibles en la demo. Ingresa tus datos y recibe los accesos en tu correo al instante.' }}
                     </p>
                 </div>
 
@@ -183,7 +183,7 @@
                             <div class="card border-0 shadow-sm">
                                 <div class="card-body p-4 p-md-5">
                                     <h4 class="mb-1">Recibe los accesos en tu correo al instante</h4>
-                                    <p class="text-700 fs--1 mb-4">Validamos tu correo y WhatsApp para evitar registros falsos. Al enviar el formulario recibirás usuario, contraseña y enlace directo.</p>
+                                    <p class="text-700 fs--1 mb-4">Te enviaremos de inmediato el usuario, contraseña y enlace de acceso directo.</p>
 
                                     @if (session('demo_enviado'))
                                         <div class="alert alert-soft-success" role="alert">
@@ -212,8 +212,24 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label" for="demo_telefono">WhatsApp *</label>
-                                                <input class="form-control @error('telefono') is-invalid @enderror" id="demo_telefono" name="telefono" type="tel" value="{{ old('telefono') }}" required maxlength="30" placeholder="Ej. 5512 3456" />
-                                                @error('telefono')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                                <div class="input-group">
+                                                    <select class="form-select" id="demo_codigo_pais" name="codigo_pais" style="max-width: 7.5rem" aria-label="Código de país">
+                                                        <option value="502" @selected(old('codigo_pais', '502') === '502')>🇬🇹 +502</option>
+                                                        <option value="503" @selected(old('codigo_pais') === '503')>🇸🇻 +503</option>
+                                                        <option value="504" @selected(old('codigo_pais') === '504')>🇭🇳 +504</option>
+                                                        <option value="505" @selected(old('codigo_pais') === '505')>🇳🇮 +505</option>
+                                                        <option value="506" @selected(old('codigo_pais') === '506')>🇨🇷 +506</option>
+                                                        <option value="507" @selected(old('codigo_pais') === '507')>🇵🇦 +507</option>
+                                                        <option value="52" @selected(old('codigo_pais') === '52')>🇲🇽 +52</option>
+                                                        <option value="1" @selected(old('codigo_pais') === '1')>🇺🇸 +1</option>
+                                                        <option value="57" @selected(old('codigo_pais') === '57')>🇨🇴 +57</option>
+                                                        <option value="34" @selected(old('codigo_pais') === '34')>🇪🇸 +34</option>
+                                                        <option value="otro" @selected(old('codigo_pais') === 'otro')>Otro</option>
+                                                    </select>
+                                                    <input class="form-control @error('telefono') is-invalid @enderror" id="demo_telefono" name="telefono" type="tel" value="{{ old('telefono') }}" required maxlength="30" placeholder="5512 3456" />
+                                                    @error('telefono')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                                </div>
+                                                <div class="form-text">Si elegiste «Otro», incluye el código de país.</div>
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label" for="demo_correo">Correo electrónico *</label>

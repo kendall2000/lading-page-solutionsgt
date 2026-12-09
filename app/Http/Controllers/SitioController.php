@@ -182,12 +182,20 @@ class SitioController extends Controller
             return $volver()->with('demo_enviado', $request->input('correo', 'tu correo'));
         }
 
+        $codigoPais = $request->input('codigo_pais');
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:120', new PocosEnlaces(0)],
             'empresa' => ['nullable', 'string', 'max:150', new PocosEnlaces(0)],
-            'telefono' => ['required', 'string', 'max:30', new TelefonoReal],
+            'codigo_pais' => ['nullable', 'string', 'max:10'],
+            'telefono' => ['required', 'string', 'max:30', new TelefonoReal($codigoPais)],
             'correo' => ['required', 'email:rfc', 'max:150', new CorreoReal],
         ], [], ['nombre' => 'nombre', 'empresa' => 'empresa', 'telefono' => 'WhatsApp', 'correo' => 'correo electrónico']);
+
+        $telDigitos = preg_replace('/\D+/', '', $datos['telefono']);
+        $prefijo = $codigoPais && $codigoPais !== 'otro' ? preg_replace('/\D+/', '', $codigoPais) : '';
+        $telefonoFinal = $prefijo !== '' && ! str_starts_with($telDigitos, $prefijo)
+            ? "+{$prefijo} {$telDigitos}"
+            : "+{$telDigitos}";
 
         $cuenta = Auth::guard('cliente')->user();
         $cuentaId = $cuenta?->verificada() && $cuenta->activa ? $cuenta->id : null;
@@ -200,7 +208,7 @@ class SitioController extends Controller
             'nombre' => $datos['nombre'],
             'empresa' => $datos['empresa'] ?? null,
             'correo' => $datos['correo'],
-            'telefono' => $datos['telefono'],
+            'telefono' => $telefonoFinal,
             'mensaje' => "Solicitó acceso demo inmediato a {$sistema->nombre}.",
             'url_acceso' => $sistema->url_demo,
             'usuario_prueba' => $primero->usuario,
