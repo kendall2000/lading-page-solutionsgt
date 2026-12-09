@@ -13,13 +13,13 @@
                     <p class="text-700 fs--1 mb-3">Recibido el {{ $mensaje->created_at->format('d/m/Y \a \l\a\s H:i') }}</p>
                     <div class="fs-0 text-900" style="white-space: pre-line">{{ $mensaje->mensaje }}</div>
                     <hr />
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="d-grid d-sm-flex flex-wrap gap-2">
                         @if ($mensaje->correo)
-                            <a class="btn btn-primary btn-sm" href="mailto:{{ $mensaje->correo }}?subject={{ rawurlencode('Re: tu mensaje a '.\App\Support\Sitio::nombre()) }}"><span class="fa-solid fa-reply me-2"></span>Responder por correo</a>
+                            <a class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center text-nowrap" href="mailto:{{ $mensaje->correo }}?subject={{ rawurlencode('Re: tu mensaje a '.\App\Support\Sitio::nombre()) }}"><span class="fa-solid fa-reply me-2"></span>Responder por correo</a>
                         @endif
                         @if ($wa = $mensaje->enlaceWhatsapp())
-                            <a class="btn btn-success btn-sm" href="{{ $wa }}" target="_blank" rel="noopener"><span class="fa-brands fa-whatsapp me-2"></span>Responder por WhatsApp</a>
-                            <a class="btn btn-phoenix-secondary btn-sm" href="tel:{{ $mensaje->telefono }}"><span class="fa-solid fa-phone me-2"></span>Llamar</a>
+                            <a class="btn btn-success btn-sm d-inline-flex align-items-center justify-content-center text-nowrap" href="{{ $wa }}" target="_blank" rel="noopener"><span class="fa-brands fa-whatsapp me-2"></span>Responder por WhatsApp</a>
+                            <a class="btn btn-phoenix-secondary btn-sm d-inline-flex align-items-center justify-content-center text-nowrap" href="tel:{{ $mensaje->telefono }}"><span class="fa-solid fa-phone me-2"></span>Llamar</a>
                         @endif
                     </div>
                 </div>
@@ -67,7 +67,7 @@
                                 <div class="alert alert-soft-warning fs--1 py-2 mt-3 mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
                                     <span><span class="fa-solid fa-triangle-exclamation me-2"></span>Este contacto no dejó correo, escríbele por WhatsApp.</span>
                                     @if ($wa = $mensaje->enlaceWhatsapp())
-                                        <a class="btn btn-success btn-sm" href="{{ $wa }}" target="_blank" rel="noopener"><span class="fa-brands fa-whatsapp me-1"></span>Responder por WhatsApp</a>
+                                        <a class="btn btn-success btn-sm d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0" href="{{ $wa }}" target="_blank" rel="noopener"><span class="fa-brands fa-whatsapp me-1"></span>Responder por WhatsApp</a>
                                     @endif
                                 </div>
                             @endif
