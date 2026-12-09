@@ -25,14 +25,14 @@ class Sistema extends Model
     protected $fillable = [
         'nombre', 'slug', 'categoria_id', 'modalidad', 'precio', 'acepta_demo', 'acepta_prueba', 'dias_prueba', 'proximamente',
         'resumen', 'descripcion', 'icono', 'caracteristicas', 'tecnologias',
-        'url_demo', 'url_tienda', 'imagen', 'imagen_oscura', 'destacado', 'visible', 'orden',
+        'url_demo', 'url_tienda', 'demo_publico', 'imagen', 'imagen_oscura', 'destacado', 'visible', 'orden',
     ];
 
     protected function casts(): array
     {
         return [
             'destacado' => 'boolean', 'visible' => 'boolean', 'orden' => 'integer', 'visitas' => 'integer',
-            'acepta_demo' => 'boolean', 'acepta_prueba' => 'boolean', 'dias_prueba' => 'integer', 'proximamente' => 'boolean',
+            'acepta_demo' => 'boolean', 'acepta_prueba' => 'boolean', 'dias_prueba' => 'integer', 'proximamente' => 'boolean', 'demo_publico' => 'boolean',
         ];
     }
 

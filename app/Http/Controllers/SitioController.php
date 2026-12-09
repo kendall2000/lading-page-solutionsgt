@@ -11,7 +11,9 @@ use App\Models\Pagina;
 use App\Models\Producto;
 use App\Models\Servicio;
 use App\Models\Sistema;
+use App\Rules\CorreoReal;
 use App\Rules\PocosEnlaces;
+use App\Rules\TelefonoReal;
 use App\Services\Correos;
 use App\Support\Antispam;
 use App\Support\Sitio;
@@ -165,6 +167,81 @@ class SitioController extends Controller
         }
 
         return $volver()->with('contacto_ok', $mensaje->tipo);
+    }
+
+    /** Valida correo y WhatsApp reales, registra el prospecto y envía las credenciales de demo al instante. */
+    public function solicitarDemoInmediato(Request $request, Sistema $sistema, Correos $correos): RedirectResponse
+    {
+        abort_unless($sistema->visible && ! $sistema->proximamente, 404);
+        $usuarios = $sistema->usuariosDemoPublicos()->get();
+        abort_if($usuarios->isEmpty(), 404);
+
+        $volver = fn () => redirect()->to(route('sistema', $sistema->slug).'#usuarios-demo');
+
+        if (filled($request->input('empresa_web'))) {
+            return $volver()->with('demo_enviado', $request->input('correo', 'tu correo'));
+        }
+
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:120', new PocosEnlaces(0)],
+            'empresa' => ['nullable', 'string', 'max:150', new PocosEnlaces(0)],
+            'telefono' => ['required', 'string', 'max:30', new TelefonoReal],
+            'correo' => ['required', 'email:rfc', 'max:150', new CorreoReal],
+        ], [], ['nombre' => 'nombre', 'empresa' => 'empresa', 'telefono' => 'WhatsApp', 'correo' => 'correo electrónico']);
+
+        $cuenta = Auth::guard('cliente')->user();
+        $cuentaId = $cuenta?->verificada() && $cuenta->activa ? $cuenta->id : null;
+
+        $primero = $usuarios->first();
+        $mensaje = MensajeContacto::query()->create([
+            'cuenta_id' => $cuentaId,
+            'tipo' => 'demo',
+            'sistema_id' => $sistema->id,
+            'nombre' => $datos['nombre'],
+            'empresa' => $datos['empresa'] ?? null,
+            'correo' => $datos['correo'],
+            'telefono' => $datos['telefono'],
+            'mensaje' => "Solicitó acceso demo inmediato a {$sistema->nombre}.",
+            'url_acceso' => $sistema->url_demo,
+            'usuario_prueba' => $primero->usuario,
+            'clave_prueba' => $primero->clave,
+            'ip' => $request->ip(),
+        ]);
+
+        $credenciales = $usuarios->map(function ($u) {
+            $lineas = [
+                "• {$u->rol}",
+                "  Usuario: {$u->usuario}",
+                "  Contraseña: {$u->clave}",
+            ];
+            if (filled($u->descripcion)) {
+                $lineas[] = "  Nota: {$u->descripcion}";
+            }
+
+            return implode("\n", $lineas);
+        })->implode("\n\n");
+
+        $enviado = $correos->enviar('demo_inmediato', $datos['correo'], [
+            'nombre' => $datos['nombre'],
+            'sistema_nombre' => $sistema->nombre,
+            'url_demo' => $sistema->url_demo ?: route('sistema', $sistema->slug),
+            'credenciales' => $credenciales,
+        ]);
+
+        $correos->avisar('nuevo_mensaje', [
+            'tipo' => 'Acceso demo inmediato', 'nombre' => $mensaje->nombre, 'empresa' => $mensaje->empresa ?: '—',
+            'correo' => $mensaje->correo, 'telefono' => $mensaje->telefono,
+            'whatsapp' => $mensaje->enlaceWhatsapp() ?: '', 'sistema_interes' => $sistema->nombre,
+            'mensaje' => $mensaje->mensaje, 'enlace' => route('admin.mensajes.show', $mensaje),
+        ], $mensaje->correo);
+
+        if (! $enviado) {
+            return $volver()->with('demo_error', 'No pudimos enviar el correo en este momento. Escríbenos por WhatsApp y te compartimos el acceso.');
+        }
+
+        $mensaje->update(['credenciales_enviadas_en' => now(), 'estado' => 'atendido']);
+
+        return $volver()->with('demo_enviado', $datos['correo']);
     }
 
     private function mostrar(Pagina $pagina): View

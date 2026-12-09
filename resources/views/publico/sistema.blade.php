@@ -105,51 +105,129 @@
         </section>
     @endif
 
-    {{-- Usuarios de prueba (Demo público) --}}
+    {{-- Usuarios de prueba (Demo público o con verificación de correo/WhatsApp) --}}
     @if (! $sistema->proximamente && $sistema->usuariosDemoPublicos->isNotEmpty())
         <section class="pt-0 pb-10" id="usuarios-demo">
             <div class="container-small px-lg-7 px-xxl-3">
                 <div class="text-center mb-6">
                     <h5 class="text-info mb-3">Acceso demo</h5>
                     <h2 class="mb-2">Usuarios de prueba</h2>
-                    <p class="text-700 mb-0">Entra con cualquiera de estos perfiles para explorar el sistema por dentro.</p>
+                    <p class="text-700 mb-0">
+                        {{ $sistema->demo_publico
+                            ? 'Entra con cualquiera de estos perfiles para explorar el sistema por dentro.'
+                            : 'Perfiles disponibles en la demo. Deja tu WhatsApp y correo real para recibir las credenciales al instante.' }}
+                    </p>
                 </div>
-                <div class="row g-4 justify-content-center">
-                    @foreach ($sistema->usuariosDemoPublicos as $ud)
-                        <div class="col-md-6 col-lg-4">
-                            <div class="card h-100 border-0 shadow-sm">
-                                <div class="card-body p-4 d-flex flex-column">
-                                    <div class="d-flex align-items-center gap-2 mb-3">
-                                        <span class="sgt-icono sgt-icono-sm"><span class="fa-solid fa-user-shield"></span></span>
-                                        <h5 class="mb-0">{{ $ud->rol }}</h5>
-                                    </div>
-                                    @if ($ud->descripcion)
-                                        <p class="text-700 fs--1 mb-3">{{ $ud->descripcion }}</p>
-                                    @endif
-                                    <div class="bg-soft-primary dark__bg-1100 rounded-3 p-3 fs--1 mt-auto">
-                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                                            <div>
-                                                <span class="text-600 d-block fs--2">Usuario</span>
-                                                <code class="text-1000 fw-bold">{{ $ud->usuario }}</code>
-                                            </div>
-                                            <button class="btn btn-phoenix-secondary btn-sm py-1 px-2" type="button" onclick="navigator.clipboard?.writeText(@js($ud->usuario))" title="Copiar usuario"><span class="fa-regular fa-copy"></span></button>
+
+                @if ($sistema->demo_publico)
+                    <div class="row g-4 justify-content-center">
+                        @foreach ($sistema->usuariosDemoPublicos as $ud)
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body p-4 d-flex flex-column">
+                                        <div class="d-flex align-items-center gap-2 mb-3">
+                                            <span class="sgt-icono sgt-icono-sm"><span class="fa-solid fa-user-shield"></span></span>
+                                            <h5 class="mb-0">{{ $ud->rol }}</h5>
                                         </div>
-                                        <div class="d-flex justify-content-between align-items-center gap-2">
-                                            <div>
-                                                <span class="text-600 d-block fs--2">Contraseña</span>
-                                                <code class="text-1000 fw-bold">{{ $ud->clave }}</code>
+                                        @if ($ud->descripcion)
+                                            <p class="text-700 fs--1 mb-3">{{ $ud->descripcion }}</p>
+                                        @endif
+                                        <div class="bg-soft-primary dark__bg-1100 rounded-3 p-3 fs--1 mt-auto">
+                                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                                <div>
+                                                    <span class="text-600 d-block fs--2">Usuario</span>
+                                                    <code class="text-1000 fw-bold">{{ $ud->usuario }}</code>
+                                                </div>
+                                                <button class="btn btn-phoenix-secondary btn-sm py-1 px-2" type="button" onclick="navigator.clipboard?.writeText(@js($ud->usuario))" title="Copiar usuario"><span class="fa-regular fa-copy"></span></button>
                                             </div>
-                                            <button class="btn btn-phoenix-secondary btn-sm py-1 px-2" type="button" onclick="navigator.clipboard?.writeText(@js($ud->clave))" title="Copiar contraseña"><span class="fa-regular fa-copy"></span></button>
+                                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <span class="text-600 d-block fs--2">Contraseña</span>
+                                                    <code class="text-1000 fw-bold">{{ $ud->clave }}</code>
+                                                </div>
+                                                <button class="btn btn-phoenix-secondary btn-sm py-1 px-2" type="button" onclick="navigator.clipboard?.writeText(@js($ud->clave))" title="Copiar contraseña"><span class="fa-regular fa-copy"></span></button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        @endforeach
+                    </div>
+                    @if ($sistema->url_demo)
+                        <div class="text-center mt-5">
+                            <a class="btn btn-primary rounded-pill px-5" href="{{ $sistema->url_demo }}" target="_blank" rel="noopener">Ir a la demo en línea<span class="fa-solid fa-arrow-up-right-from-square ms-2 fs--1"></span></a>
                         </div>
-                    @endforeach
-                </div>
-                @if ($sistema->url_demo)
-                    <div class="text-center mt-5">
-                        <a class="btn btn-primary rounded-pill px-5" href="{{ $sistema->url_demo }}" target="_blank" rel="noopener">Ir a la demo en línea<span class="fa-solid fa-arrow-up-right-from-square ms-2 fs--1"></span></a>
+                    @endif
+                @else
+                    <div class="row g-4 align-items-start">
+                        <div class="col-lg-5">
+                            <div class="d-flex flex-column gap-3">
+                                @foreach ($sistema->usuariosDemoPublicos as $ud)
+                                    <div class="card border-0 shadow-sm">
+                                        <div class="card-body p-4 d-flex align-items-start gap-3">
+                                            <span class="sgt-icono sgt-icono-sm"><span class="fa-solid fa-user-shield"></span></span>
+                                            <div>
+                                                <h5 class="mb-1">{{ $ud->rol }}</h5>
+                                                @if ($ud->descripcion)
+                                                    <p class="text-700 fs--1 mb-0">{{ $ud->descripcion }}</p>
+                                                @else
+                                                    <p class="text-700 fs--1 mb-0">Perfil habilitado en el entorno de demostración.</p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body p-4 p-md-5">
+                                    <h4 class="mb-1">Recibe los accesos en tu correo al instante</h4>
+                                    <p class="text-700 fs--1 mb-4">Validamos tu correo y WhatsApp para evitar registros falsos. Al enviar el formulario recibirás usuario, contraseña y enlace directo.</p>
+
+                                    @if (session('demo_enviado'))
+                                        <div class="alert alert-soft-success" role="alert">
+                                            <strong>¡Listo!</strong> Enviamos los accesos de prueba a <strong>{{ session('demo_enviado') }}</strong>. Revisa tu bandeja de entrada o spam.
+                                        </div>
+                                    @endif
+                                    @if (session('demo_error'))
+                                        <div class="alert alert-soft-warning" role="alert">{{ session('demo_error') }}</div>
+                                    @endif
+
+                                    <form method="POST" action="{{ route('sistema.demo-acceso', $sistema->slug) }}">
+                                        @csrf
+                                        <div class="d-none" aria-hidden="true">
+                                            <input name="empresa_web" type="text" tabindex="-1" autocomplete="off" />
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="demo_nombre">Nombre completo *</label>
+                                                <input class="form-control @error('nombre') is-invalid @enderror" id="demo_nombre" name="nombre" value="{{ old('nombre') }}" required maxlength="120" />
+                                                @error('nombre')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="demo_empresa">Empresa / Negocio (opcional)</label>
+                                                <input class="form-control @error('empresa') is-invalid @enderror" id="demo_empresa" name="empresa" value="{{ old('empresa') }}" maxlength="150" />
+                                                @error('empresa')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="demo_telefono">WhatsApp *</label>
+                                                <input class="form-control @error('telefono') is-invalid @enderror" id="demo_telefono" name="telefono" type="tel" value="{{ old('telefono') }}" required maxlength="30" placeholder="Ej. 5512 3456" />
+                                                @error('telefono')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="demo_correo">Correo electrónico *</label>
+                                                <input class="form-control @error('correo') is-invalid @enderror" id="demo_correo" name="correo" type="email" value="{{ old('correo') }}" required maxlength="150" placeholder="tucorreo@empresa.com" />
+                                                @error('correo')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                            </div>
+                                            <div class="col-12">
+                                                <button class="btn btn-primary rounded-pill px-4" type="submit"><span class="fa-solid fa-paper-plane me-2"></span>Enviar accesos a mi correo</button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 @endif
             </div>

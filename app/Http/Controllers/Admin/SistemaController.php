@@ -201,6 +201,7 @@ class SistemaController extends Controller
             'acepta_demo' => $request->boolean('acepta_demo'),
             'acepta_prueba' => $request->boolean('acepta_prueba'),
             'proximamente' => $request->boolean('proximamente'),
+            'demo_publico' => $request->boolean('demo_publico'),
         ]);
     }
 }

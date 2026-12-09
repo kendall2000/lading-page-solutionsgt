@@ -44,6 +44,7 @@ Route::get('validar/factura/{token}', [FacturaLibreController::class, 'verificar
 // «visita»: contador de visitas propio (App\Services\Visitas).
 Route::get('/', [SitioController::class, 'inicio'])->middleware('visita')->name('inicio');
 Route::get('sistemas/{sistema:slug}', [SitioController::class, 'sistema'])->middleware('visita')->name('sistema');
+Route::post('sistemas/{sistema:slug}/demo-acceso', [SitioController::class, 'solicitarDemoInmediato'])->middleware('throttle:4,10')->name('sistema.demo-acceso');
 Route::get('manuales/{manual:slug}', [SitioController::class, 'manual'])->middleware('visita')->name('manual');
 Route::post('contacto', [SitioController::class, 'contacto'])->middleware('throttle:8,10')->name('contacto');
 

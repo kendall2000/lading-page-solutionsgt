@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Mail\CorreoPlantilla;
+use App\Models\ConfiguracionCorreo;
 use App\Models\MensajeContacto;
 use App\Models\Sistema;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class CatalogoTest extends TestCase
@@ -84,7 +87,7 @@ class CatalogoTest extends TestCase
 
         $this->actingAs($admin)->put("/admin/sistemas/{$sistema->id}", [
             'nombre' => $sistema->nombre, 'slug' => $sistema->slug, 'resumen' => $sistema->resumen, 'modalidad' => 'premium',
-            'url_demo' => 'https://demo.ejemplo.com', 'url_tienda' => 'https://tienda.ejemplo.com', 'visible' => '1',
+            'url_demo' => 'https://demo.ejemplo.com', 'url_tienda' => 'https://tienda.ejemplo.com', 'demo_publico' => '1', 'visible' => '1',
         ])->assertSessionHasNoErrors();
 
         $this->actingAs($admin)->post("/admin/sistemas/{$sistema->id}/usuarios-demo", [
@@ -114,5 +117,47 @@ class CatalogoTest extends TestCase
         $this->actingAs($admin)->delete("/admin/sistemas/{$sistema->id}/usuarios-demo/{$oculto->id}")
             ->assertSessionHasNoErrors();
         $this->assertDatabaseMissing('sistema_usuarios_demo', ['id' => $oculto->id]);
+    }
+
+    public function test_demo_protegido_valida_correo_y_whatsapp_reales_y_envia_credenciales_por_correo(): void
+    {
+        Mail::fake();
+        ConfiguracionCorreo::actual()->update(['is_active' => true, 'mailer' => 'smtp', 'host' => 'smtp.test', 'from_address' => 'no-reply@solutionsgt.test']);
+
+        $sistema = Sistema::query()->where('slug', 'nexus-erp')->firstOrFail();
+        $sistema->update(['demo_publico' => false, 'url_demo' => 'https://demo.ejemplo.com']);
+        $sistema->usuariosDemo()->create([
+            'rol' => 'Administrador', 'usuario' => 'admin@demo.gt', 'clave' => 'Demo2026!', 'visible' => true, 'orden' => 1,
+        ]);
+
+        // Sin demo_publico, no muestra usuario ni contraseña en el HTML público.
+        $this->get('/sistemas/nexus-erp')->assertOk()
+            ->assertSee(['Recibe los accesos en tu correo al instante', 'Administrador'])
+            ->assertDontSee(['admin@demo.gt', 'Demo2026!']);
+
+        // Rechaza teléfono ficticio y correo temporal.
+        $this->post('/sistemas/nexus-erp/demo-acceso', [
+            'nombre' => 'Juan Pérez', 'telefono' => '12345678', 'correo' => 'prueba@mailinator.com',
+        ])->assertSessionHasErrors(['telefono', 'correo']);
+
+        $this->post('/sistemas/nexus-erp/demo-acceso', [
+            'nombre' => 'Juan Pérez', 'telefono' => '00000000', 'correo' => 'prueba@yopmail.com',
+        ])->assertSessionHasErrors(['telefono', 'correo']);
+
+        // Con datos reales, guarda el prospecto y envía el correo con credenciales.
+        $this->post('/sistemas/nexus-erp/demo-acceso', [
+            'nombre' => 'María López', 'empresa' => 'Comercial GT', 'telefono' => '5512 3456', 'correo' => 'maria@gmail.com',
+        ])->assertSessionHasNoErrors()->assertSessionHas('demo_enviado', 'maria@gmail.com');
+
+        $this->assertDatabaseHas('mensajes_contacto', [
+            'tipo' => 'demo', 'sistema_id' => $sistema->id, 'correo' => 'maria@gmail.com', 'telefono' => '5512 3456', 'estado' => 'atendido',
+        ]);
+
+        Mail::assertSent(CorreoPlantilla::class, function (CorreoPlantilla $mail) {
+            $mail->assertSeeInHtml('admin@demo.gt');
+            $mail->assertSeeInHtml('Demo2026!');
+
+            return $mail->hasTo('maria@gmail.com');
+        });
     }
 }
