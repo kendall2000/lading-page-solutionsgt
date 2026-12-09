@@ -76,4 +76,43 @@ class CatalogoTest extends TestCase
         $this->assertTrue($sistema->proximamente);
         $this->assertFalse($sistema->ofreceDemo());
     }
+
+    public function test_admin_puede_configurar_url_tienda_usuarios_demo_y_imagenes_de_tienda(): void
+    {
+        $admin = User::query()->firstOrFail();
+        $sistema = Sistema::query()->where('slug', 'nexus-erp')->firstOrFail();
+
+        $this->actingAs($admin)->put("/admin/sistemas/{$sistema->id}", [
+            'nombre' => $sistema->nombre, 'slug' => $sistema->slug, 'resumen' => $sistema->resumen, 'modalidad' => 'premium',
+            'url_demo' => 'https://demo.ejemplo.com', 'url_tienda' => 'https://tienda.ejemplo.com', 'visible' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)->post("/admin/sistemas/{$sistema->id}/usuarios-demo", [
+            'rol' => 'Administrador', 'usuario' => 'admin@demo.gt', 'clave' => 'Demo2026!', 'descripcion' => 'Acceso completo', 'visible' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)->post("/admin/sistemas/{$sistema->id}/usuarios-demo", [
+            'rol' => 'Oculto', 'usuario' => 'oculto@demo.gt', 'clave' => 'Secreto123', 'visible' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $oculto = $sistema->usuariosDemo()->where('rol', 'Oculto')->firstOrFail();
+        $this->actingAs($admin)->put("/admin/sistemas/{$sistema->id}/usuarios-demo/{$oculto->id}", [
+            'rol' => 'Oculto', 'usuario' => 'oculto@demo.gt', 'clave' => 'Secreto123', 'orden' => 2,
+        ])->assertSessionHasNoErrors();
+
+        $sistema->imagenes()->create(['tipo' => 'sistema', 'ruta' => 'sistemas/panel.png', 'titulo' => 'Panel principal', 'orden' => 1]);
+        $sistema->imagenes()->create(['tipo' => 'tienda', 'ruta' => 'sistemas/tienda.png', 'titulo' => 'Catálogo tienda', 'orden' => 1]);
+
+        $this->get('/sistemas/nexus-erp')->assertOk()
+            ->assertSee('https://tienda.ejemplo.com')
+            ->assertSee('Ver tienda en línea')
+            ->assertSee(['Usuarios de prueba', 'Administrador', 'admin@demo.gt', 'Demo2026!', 'Acceso completo'])
+            ->assertDontSee(['oculto@demo.gt', 'Secreto123'])
+            ->assertSee(['Así se ve por dentro', 'Panel principal'])
+            ->assertSee(['Así se ve la tienda en línea', 'Catálogo tienda']);
+
+        $this->actingAs($admin)->delete("/admin/sistemas/{$sistema->id}/usuarios-demo/{$oculto->id}")
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('sistema_usuarios_demo', ['id' => $oculto->id]);
+    }
 }

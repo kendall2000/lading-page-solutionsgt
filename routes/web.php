@@ -133,6 +133,9 @@ Route::middleware(['auth:web', 'sin-cache'])->prefix('admin')->name('admin.')->g
     Route::post('sistemas/{sistema}/imagenes', [SistemaController::class, 'subirImagenes'])->name('sistemas.imagenes.store');
     Route::put('sistemas/{sistema}/imagenes/{imagen}', [SistemaController::class, 'actualizarImagen'])->name('sistemas.imagenes.update');
     Route::delete('sistemas/{sistema}/imagenes/{imagen}', [SistemaController::class, 'borrarImagen'])->name('sistemas.imagenes.destroy');
+    Route::post('sistemas/{sistema}/usuarios-demo', [SistemaController::class, 'guardarUsuarioDemo'])->name('sistemas.usuarios-demo.store');
+    Route::put('sistemas/{sistema}/usuarios-demo/{usuarioDemo}', [SistemaController::class, 'actualizarUsuarioDemo'])->name('sistemas.usuarios-demo.update');
+    Route::delete('sistemas/{sistema}/usuarios-demo/{usuarioDemo}', [SistemaController::class, 'borrarUsuarioDemo'])->name('sistemas.usuarios-demo.destroy');
 
     // Páginas del sitio y sus secciones (bloques) y elementos.
     Route::resource('paginas', PaginaController::class)->except('show')->parameters(['paginas' => 'pagina']);

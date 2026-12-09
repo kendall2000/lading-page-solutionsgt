@@ -13,7 +13,12 @@ class SistemaImagen extends Model
 
     protected $table = 'sistema_imagenes';
 
-    protected $fillable = ['sistema_id', 'ruta', 'titulo', 'orden'];
+    public const TIPOS = [
+        'sistema' => 'Sistema',
+        'tienda' => 'Tienda en línea',
+    ];
+
+    protected $fillable = ['sistema_id', 'tipo', 'ruta', 'titulo', 'orden'];
 
     public function sistema(): BelongsTo
     {

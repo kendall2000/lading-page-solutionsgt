@@ -38,6 +38,9 @@
                                 <a class="btn btn-lg btn-success rounded-pill me-2 mb-2" href="{{ $waDemoSistema }}" target="_blank" rel="noopener"><span class="fa-brands fa-whatsapp me-2"></span>Demo por WhatsApp</a>
                             @endif
                         @endif
+                        @if ($sistema->url_tienda && ! $sistema->proximamente)
+                            <a class="btn btn-lg btn-outline-primary rounded-pill me-2 mb-2" href="{{ $sistema->url_tienda }}" target="_blank" rel="noopener"><span class="fa-solid fa-store me-2"></span>Ver tienda en línea</a>
+                        @endif
                         @if ($sistema->url_demo)
                             <a class="btn btn-link fs-0 p-0 mb-2" href="{{ $sistema->url_demo }}" target="_blank" rel="noopener">{{ $sistema->modalidad === 'gratis' ? 'Usar gratis' : 'Ver demo en línea' }}<span class="fa-solid fa-arrow-up-right-from-square ms-2 fs--1"></span></a>
                         @endif
@@ -102,19 +105,99 @@
         </section>
     @endif
 
+    {{-- Usuarios de prueba (Demo público) --}}
+    @if (! $sistema->proximamente && $sistema->usuariosDemoPublicos->isNotEmpty())
+        <section class="pt-0 pb-10" id="usuarios-demo">
+            <div class="container-small px-lg-7 px-xxl-3">
+                <div class="text-center mb-6">
+                    <h5 class="text-info mb-3">Acceso demo</h5>
+                    <h2 class="mb-2">Usuarios de prueba</h2>
+                    <p class="text-700 mb-0">Entra con cualquiera de estos perfiles para explorar el sistema por dentro.</p>
+                </div>
+                <div class="row g-4 justify-content-center">
+                    @foreach ($sistema->usuariosDemoPublicos as $ud)
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body p-4 d-flex flex-column">
+                                    <div class="d-flex align-items-center gap-2 mb-3">
+                                        <span class="sgt-icono sgt-icono-sm"><span class="fa-solid fa-user-shield"></span></span>
+                                        <h5 class="mb-0">{{ $ud->rol }}</h5>
+                                    </div>
+                                    @if ($ud->descripcion)
+                                        <p class="text-700 fs--1 mb-3">{{ $ud->descripcion }}</p>
+                                    @endif
+                                    <div class="bg-soft-primary dark__bg-1100 rounded-3 p-3 fs--1 mt-auto">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                            <div>
+                                                <span class="text-600 d-block fs--2">Usuario</span>
+                                                <code class="text-1000 fw-bold">{{ $ud->usuario }}</code>
+                                            </div>
+                                            <button class="btn btn-phoenix-secondary btn-sm py-1 px-2" type="button" onclick="navigator.clipboard?.writeText(@js($ud->usuario))" title="Copiar usuario"><span class="fa-regular fa-copy"></span></button>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <div>
+                                                <span class="text-600 d-block fs--2">Contraseña</span>
+                                                <code class="text-1000 fw-bold">{{ $ud->clave }}</code>
+                                            </div>
+                                            <button class="btn btn-phoenix-secondary btn-sm py-1 px-2" type="button" onclick="navigator.clipboard?.writeText(@js($ud->clave))" title="Copiar contraseña"><span class="fa-regular fa-copy"></span></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                @if ($sistema->url_demo)
+                    <div class="text-center mt-5">
+                        <a class="btn btn-primary rounded-pill px-5" href="{{ $sistema->url_demo }}" target="_blank" rel="noopener">Ir a la demo en línea<span class="fa-solid fa-arrow-up-right-from-square ms-2 fs--1"></span></a>
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
+
     {{-- Capturas --}}
-    @if ($sistema->imagenes->isNotEmpty())
-        <section class="gallery pt-0">
+    @php
+        $imagenesSistema = $sistema->imagenes->where('tipo', '!=', 'tienda');
+        $imagenesTienda = $sistema->imagenes->where('tipo', 'tienda');
+    @endphp
+    @if ($imagenesSistema->isNotEmpty())
+        <section class="gallery pt-0 {{ $imagenesTienda->isNotEmpty() ? 'pb-8' : '' }}">
             <div class="container-small position-relative px-lg-7 px-xxl-3">
                 <div class="text-center mb-7">
                     <h5 class="text-info mb-3">Capturas</h5>
                     <h2 class="mb-2">Así se ve por dentro</h2>
                 </div>
                 <div class="row g-3" id="galeria_sistema">
-                    @foreach ($sistema->imagenes as $img)
+                    @foreach ($imagenesSistema as $img)
                         <div class="col-6 col-md-4">
                             <a href="#!" data-bigpicture='{"gallery":"#galeria_sistema"}' data-bp="{{ $img->url() }}" title="{{ $img->titulo }}">
                                 <img class="rounded img-fluid w-100 sgt-captura" src="{{ $img->url() }}" alt="{{ $img->titulo ?: $sistema->nombre }}" loading="lazy" />
+                            </a>
+                            @if ($img->titulo)<p class="fs--1 text-700 text-center mt-2 mb-0">{{ $img->titulo }}</p>@endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Tienda en línea (capturas) --}}
+    @if ($imagenesTienda->isNotEmpty())
+        <section class="gallery pt-0">
+            <div class="container-small position-relative px-lg-7 px-xxl-3">
+                <div class="text-center mb-7">
+                    <h5 class="text-info mb-3">Tienda en línea</h5>
+                    <h2 class="mb-2">Así se ve la tienda en línea</h2>
+                    @if ($sistema->url_tienda && ! $sistema->proximamente)
+                        <a class="btn btn-outline-primary btn-sm rounded-pill mt-2" href="{{ $sistema->url_tienda }}" target="_blank" rel="noopener"><span class="fa-solid fa-store me-2"></span>Visitar tienda en línea</a>
+                    @endif
+                </div>
+                <div class="row g-3" id="galeria_tienda">
+                    @foreach ($imagenesTienda as $img)
+                        <div class="col-6 col-md-4">
+                            <a href="#!" data-bigpicture='{"gallery":"#galeria_tienda"}' data-bp="{{ $img->url() }}" title="{{ $img->titulo }}">
+                                <img class="rounded img-fluid w-100 sgt-captura" src="{{ $img->url() }}" alt="{{ $img->titulo ?: $sistema->nombre . ' - Tienda en línea' }}" loading="lazy" />
                             </a>
                             @if ($img->titulo)<p class="fs--1 text-700 text-center mt-2 mb-0">{{ $img->titulo }}</p>@endif
                         </div>

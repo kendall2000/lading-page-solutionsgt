@@ -45,7 +45,7 @@
                                 <textarea class="form-control" id="caracteristicas" name="caracteristicas" rows="8" maxlength="5000" placeholder="Una por línea">{{ $v('caracteristicas') }}</textarea>
                                 <div class="form-text">Una por línea; se muestran con una marca de verificación.</div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-12">
                                 <label class="form-label" for="tecnologias">Tecnologías</label>
                                 <input class="form-control" id="tecnologias" name="tecnologias" value="{{ $v('tecnologias') }}" maxlength="300" placeholder="Laravel, MySQL, Bootstrap" />
                                 <div class="form-text">Separadas por coma.</div>
@@ -53,6 +53,11 @@
                             <div class="col-md-6">
                                 <label class="form-label" for="url_demo">Enlace de demo en línea o descarga (opcional)</label>
                                 <input class="form-control" id="url_demo" name="url_demo" type="url" value="{{ $v('url_demo') }}" maxlength="255" placeholder="https://" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="url_tienda">Enlace de tienda en línea (opcional)</label>
+                                <input class="form-control" id="url_tienda" name="url_tienda" type="url" value="{{ $v('url_tienda') }}" maxlength="255" placeholder="https://tienda.tusistema.com" />
+                                <div class="form-text">Si este proyecto incluye tienda en línea pública.</div>
                             </div>
                         </div>
                     </div>
@@ -145,43 +150,102 @@
     </form>
 
     @if ($sistema->exists)
-        {{-- Galería de capturas --}}
-        <div class="card mt-4">
+        {{-- Usuarios de prueba / demo públicos --}}
+        <div class="card mt-4" id="usuarios-demo">
             <div class="card-body">
-                <h4 class="mb-1">Capturas de pantalla</h4>
-                <p class="text-700 fs--1 mb-3">Se muestran en la galería de la portada y en la página del sistema.</p>
-                <form class="d-flex flex-wrap gap-2 mb-4" method="POST" action="{{ route('admin.sistemas.imagenes.store', $sistema) }}" enctype="multipart/form-data">
+                <h4 class="mb-1">Usuarios de prueba (Demo)</h4>
+                <p class="text-700 fs--1 mb-3">Credenciales públicas para que los visitantes entren al demo y miren la información del sistema. Usa únicamente cuentas de demostración con datos ficticios.</p>
+                <form class="row g-2 align-items-end mb-4" method="POST" action="{{ route('admin.sistemas.usuarios-demo.store', $sistema) }}">
                     @csrf
-                    <input class="form-control" style="max-width: 420px" name="capturas[]" type="file" accept="image/png,image/jpeg,image/webp" multiple required />
-                    <button class="btn btn-phoenix-primary" type="submit"><span class="fa-solid fa-upload me-2"></span>Subir capturas</button>
+                    <input type="hidden" name="visible" value="1" />
+                    <div class="col-md-3">
+                        <label class="form-label fs--1" for="demo_rol">Rol / Perfil *</label>
+                        <input class="form-control form-control-sm" id="demo_rol" name="rol" required maxlength="80" placeholder="Ej. Administrador" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fs--1" for="demo_usuario">Usuario / Correo *</label>
+                        <input class="form-control form-control-sm" id="demo_usuario" name="usuario" required maxlength="120" placeholder="demo@ejemplo.com" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fs--1" for="demo_clave">Contraseña *</label>
+                        <input class="form-control form-control-sm" id="demo_clave" name="clave" required maxlength="120" placeholder="Demo1234" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fs--1" for="demo_desc">Nota (opcional)</label>
+                        <input class="form-control form-control-sm" id="demo_desc" name="descripcion" maxlength="200" placeholder="Qué puede ver o hacer" />
+                    </div>
+                    <div class="col-md-1">
+                        <button class="btn btn-phoenix-primary btn-sm w-100" type="submit" title="Agregar usuario demo"><span class="fa-solid fa-plus me-1"></span>Agregar</button>
+                    </div>
                 </form>
-                @if ($sistema->imagenes->isEmpty())
-                    <p class="text-700 fs--1 mb-0">Sin capturas todavía.</p>
+
+                @if ($sistema->usuariosDemo->isEmpty())
+                    <p class="text-700 fs--1 mb-0">Sin usuarios de prueba todavía.</p>
                 @else
-                    <div class="row g-3">
-                        @foreach ($sistema->imagenes as $img)
-                            <div class="col-sm-6 col-md-4 col-xl-3">
-                                <div class="border border-300 rounded-3 p-2 h-100">
-                                    <img class="rounded-2 w-100 mb-2" src="{{ $img->url() }}" alt="" style="aspect-ratio: 16/10; object-fit: cover;" />
-                                    <form method="POST" action="{{ route('admin.sistemas.imagenes.update', [$sistema, $img]) }}" class="d-flex gap-1 mb-1">
+                    <div class="table-responsive">
+                        <table class="table table-sm fs--1 align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Rol</th>
+                                <th>Usuario</th>
+                                <th>Contraseña</th>
+                                <th>Nota</th>
+                                <th style="width: 5rem">Orden</th>
+                                <th class="text-center" style="width: 5rem">Visible</th>
+                                <th class="text-end" style="width: 7rem"></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach ($sistema->usuariosDemo as $ud)
+                                <tr>
+                                    <form method="POST" action="{{ route('admin.sistemas.usuarios-demo.update', [$sistema, $ud]) }}" id="updDemo{{ $ud->id }}">
                                         @csrf
                                         @method('PUT')
-                                        <input class="form-control form-control-sm" name="titulo" value="{{ $img->titulo }}" placeholder="Título" maxlength="150" aria-label="Título" />
-                                        <input class="form-control form-control-sm" name="orden" type="number" min="0" value="{{ $img->orden }}" style="width: 4.5rem" aria-label="Orden" />
-                                        <button class="btn btn-phoenix-secondary btn-sm" type="submit" title="Guardar"><span class="fa-solid fa-check"></span></button>
                                     </form>
-                                    <form method="POST" action="{{ route('admin.sistemas.imagenes.destroy', [$sistema, $img]) }}" onsubmit="return confirm('¿Eliminar esta captura?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-link text-danger p-0 fs--2" type="submit"><span class="fa-solid fa-trash me-1"></span>Eliminar</button>
-                                    </form>
-                                </div>
-                            </div>
-                        @endforeach
+                                    <td><input class="form-control form-control-sm" form="updDemo{{ $ud->id }}" name="rol" value="{{ $ud->rol }}" required maxlength="80" aria-label="Rol" /></td>
+                                    <td><input class="form-control form-control-sm" form="updDemo{{ $ud->id }}" name="usuario" value="{{ $ud->usuario }}" required maxlength="120" aria-label="Usuario" /></td>
+                                    <td><input class="form-control form-control-sm" form="updDemo{{ $ud->id }}" name="clave" value="{{ $ud->clave }}" required maxlength="120" aria-label="Contraseña" /></td>
+                                    <td><input class="form-control form-control-sm" form="updDemo{{ $ud->id }}" name="descripcion" value="{{ $ud->descripcion }}" maxlength="200" aria-label="Nota" /></td>
+                                    <td><input class="form-control form-control-sm" form="updDemo{{ $ud->id }}" name="orden" type="number" min="0" value="{{ $ud->orden }}" aria-label="Orden" /></td>
+                                    <td class="text-center">
+                                        <input class="form-check-input" form="updDemo{{ $ud->id }}" name="visible" type="checkbox" value="1" @checked($ud->visible) aria-label="Visible" />
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <button class="btn btn-phoenix-secondary btn-sm" form="updDemo{{ $ud->id }}" type="submit" title="Guardar"><span class="fa-solid fa-check"></span></button>
+                                        <button class="btn btn-phoenix-danger btn-sm" form="delDemo{{ $ud->id }}" type="submit" title="Eliminar"><span class="fa-solid fa-trash"></span></button>
+                                        <form class="d-none" id="delDemo{{ $ud->id }}" method="POST" action="{{ route('admin.sistemas.usuarios-demo.destroy', [$sistema, $ud]) }}" onsubmit="return confirm('¿Eliminar este usuario de prueba?')">
+                                            @csrf
+                                            @method('DELETE')
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 @endif
             </div>
         </div>
+
+        {{-- Galería de capturas del sistema --}}
+        @include('admin.sistemas._galeria', [
+            'tipo' => 'sistema',
+            'titulo' => 'Capturas de pantalla del sistema',
+            'descripcion' => 'Se muestran en la galería principal de la página del sistema.',
+            'boton' => 'Subir capturas',
+            'vacio' => 'Sin capturas todavía.',
+            'imagenes' => $sistema->imagenes->where('tipo', '!=', 'tienda'),
+        ])
+
+        {{-- Galería de imágenes de la tienda en línea --}}
+        @include('admin.sistemas._galeria', [
+            'tipo' => 'tienda',
+            'titulo' => 'Imágenes de la tienda en línea',
+            'descripcion' => 'Opcional: capturas del catálogo, carrito o vista pública si este proyecto incluye tienda en línea.',
+            'boton' => 'Subir imágenes de tienda',
+            'vacio' => 'Sin imágenes de tienda en línea todavía.',
+            'imagenes' => $sistema->imagenes->where('tipo', 'tienda'),
+        ])
 
         <form class="mt-4" method="POST" action="{{ route('admin.sistemas.destroy', $sistema) }}" onsubmit="return confirm('¿Eliminar este sistema y todas sus capturas? No se puede deshacer.')">
             @csrf

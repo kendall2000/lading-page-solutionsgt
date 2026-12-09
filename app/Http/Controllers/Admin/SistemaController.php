@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CategoriaSistema;
 use App\Models\Sistema;
 use App\Models\SistemaImagen;
+use App\Models\SistemaUsuarioDemo;
 use App\Support\Imagenes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,7 +53,10 @@ class SistemaController extends Controller
 
     public function edit(Sistema $sistema): View
     {
-        return view('admin.sistemas.form', ['sistema' => $sistema->load('imagenes'), 'categorias' => $this->categorias()]);
+        return view('admin.sistemas.form', [
+            'sistema' => $sistema->load(['imagenes', 'usuariosDemo']),
+            'categorias' => $this->categorias(),
+        ]);
     }
 
     public function update(Request $request, Sistema $sistema): RedirectResponse
@@ -72,18 +76,21 @@ class SistemaController extends Controller
         return redirect()->route('admin.sistemas.index')->with('status', 'Sistema eliminado.');
     }
 
-    /** Agrega una o varias capturas a la galería del sistema. */
+    /** Agrega una o varias capturas a la galería del sistema o de su tienda en línea. */
     public function subirImagenes(Request $request, Sistema $sistema): RedirectResponse
     {
-        $request->validate([
+        $datos = $request->validate([
+            'tipo' => ['nullable', Rule::in(array_keys(SistemaImagen::TIPOS))],
             'capturas' => ['required', 'array', 'max:12'],
             'capturas.*' => ['file', 'max:4096', 'mimes:png,jpg,jpeg,webp'],
         ], ['capturas.required' => 'Elige al menos una imagen.', 'capturas.*.mimes' => Imagenes::MENSAJES['mimes'], 'capturas.*.max' => Imagenes::MENSAJES['max']]);
 
-        $orden = (int) $sistema->imagenes()->max('orden');
+        $tipo = $datos['tipo'] ?? 'sistema';
+        $orden = (int) $sistema->imagenes()->where('tipo', $tipo)->max('orden');
         try {
             foreach ($request->file('capturas') as $archivo) {
                 $sistema->imagenes()->create([
+                    'tipo' => $tipo,
                     'ruta' => Imagenes::subir($archivo, 'sistemas/'.$sistema->id),
                     'titulo' => Str::limit(pathinfo($archivo->getClientOriginalName(), PATHINFO_FILENAME), 140, ''),
                     'orden' => ++$orden,
@@ -94,7 +101,7 @@ class SistemaController extends Controller
             throw ValidationException::withMessages(['capturas' => 'Alguna imagen no se pudo subir a Contabo. Intenta de nuevo.']);
         }
 
-        return back()->with('status', 'Capturas agregadas.');
+        return back()->with('status', $tipo === 'tienda' ? 'Imágenes de la tienda agregadas.' : 'Capturas agregadas.');
     }
 
     public function actualizarImagen(Request $request, Sistema $sistema, SistemaImagen $imagen): RedirectResponse
@@ -117,6 +124,50 @@ class SistemaController extends Controller
         return back()->with('status', 'Captura eliminada.');
     }
 
+    public function guardarUsuarioDemo(Request $request, Sistema $sistema): RedirectResponse
+    {
+        $datos = $this->validarUsuarioDemo($request);
+        if (! $request->filled('orden')) {
+            $datos['orden'] = ((int) $sistema->usuariosDemo()->max('orden')) + 1;
+        }
+        $sistema->usuariosDemo()->create($datos);
+
+        return back()->with('status', 'Usuario de prueba agregado.');
+    }
+
+    public function actualizarUsuarioDemo(Request $request, Sistema $sistema, SistemaUsuarioDemo $usuarioDemo): RedirectResponse
+    {
+        abort_unless($usuarioDemo->sistema_id === $sistema->id, 404);
+        $usuarioDemo->update($this->validarUsuarioDemo($request));
+
+        return back()->with('status', 'Usuario de prueba actualizado.');
+    }
+
+    public function borrarUsuarioDemo(Sistema $sistema, SistemaUsuarioDemo $usuarioDemo): RedirectResponse
+    {
+        abort_unless($usuarioDemo->sistema_id === $sistema->id, 404);
+        $usuarioDemo->delete();
+
+        return back()->with('status', 'Usuario de prueba eliminado.');
+    }
+
+    /** @return array<string, mixed> */
+    private function validarUsuarioDemo(Request $request): array
+    {
+        $datos = $request->validate([
+            'rol' => ['required', 'string', 'max:80'],
+            'usuario' => ['required', 'string', 'max:120'],
+            'clave' => ['required', 'string', 'max:120'],
+            'descripcion' => ['nullable', 'string', 'max:200'],
+            'orden' => ['nullable', 'integer', 'min:0', 'max:9999'],
+        ]);
+
+        return $datos + [
+            'orden' => (int) ($datos['orden'] ?? 0),
+            'visible' => $request->boolean('visible'),
+        ];
+    }
+
     private function validar(Request $request, ?Sistema $sistema = null): array
     {
         $request->merge(['slug' => Str::slug($request->input('slug') ?: $request->input('nombre'))]);
@@ -134,6 +185,7 @@ class SistemaController extends Controller
             'caracteristicas' => ['nullable', 'string', 'max:5000'],
             'tecnologias' => ['nullable', 'string', 'max:300'],
             'url_demo' => ['nullable', 'url', 'max:255'],
+            'url_tienda' => ['nullable', 'url', 'max:255'],
             'orden' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'imagen' => Imagenes::regla(),
             'imagen_oscura' => Imagenes::regla(),

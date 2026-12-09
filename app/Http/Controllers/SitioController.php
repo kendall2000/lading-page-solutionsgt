@@ -52,7 +52,7 @@ class SitioController extends Controller
 
         return view('publico.sistema', [
             'cfg' => Sitio::config(),
-            'sistema' => $sistema->load(['imagenes', 'categoria', 'manuales' => fn ($q) => $q->where('visible', true)]),
+            'sistema' => $sistema->load(['imagenes', 'usuariosDemoPublicos', 'categoria', 'manuales' => fn ($q) => $q->where('visible', true)]),
             'clientes' => $sistema->clientes()->where('mostrar_testimonio', true)->whereNotNull('testimonio')->get(),
             'productos' => $sistema->proximamente ? collect() : Producto::query()->enVenta()->where('sistema_id', $sistema->id)->get(),
             'otros' => Sistema::query()->publicos()->whereKeyNot($sistema->id)

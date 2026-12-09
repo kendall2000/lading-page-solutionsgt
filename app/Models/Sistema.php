@@ -25,7 +25,7 @@ class Sistema extends Model
     protected $fillable = [
         'nombre', 'slug', 'categoria_id', 'modalidad', 'precio', 'acepta_demo', 'acepta_prueba', 'dias_prueba', 'proximamente',
         'resumen', 'descripcion', 'icono', 'caracteristicas', 'tecnologias',
-        'url_demo', 'imagen', 'imagen_oscura', 'destacado', 'visible', 'orden',
+        'url_demo', 'url_tienda', 'imagen', 'imagen_oscura', 'destacado', 'visible', 'orden',
     ];
 
     protected function casts(): array
@@ -44,6 +44,26 @@ class Sistema extends Model
     public function imagenes(): HasMany
     {
         return $this->hasMany(SistemaImagen::class)->orderBy('orden')->orderBy('id');
+    }
+
+    public function imagenesSistema(): HasMany
+    {
+        return $this->imagenes()->where('tipo', 'sistema');
+    }
+
+    public function imagenesTienda(): HasMany
+    {
+        return $this->imagenes()->where('tipo', 'tienda');
+    }
+
+    public function usuariosDemo(): HasMany
+    {
+        return $this->hasMany(SistemaUsuarioDemo::class)->orderBy('orden')->orderBy('id');
+    }
+
+    public function usuariosDemoPublicos(): HasMany
+    {
+        return $this->usuariosDemo()->where('visible', true);
     }
 
     public function clientes(): HasMany
