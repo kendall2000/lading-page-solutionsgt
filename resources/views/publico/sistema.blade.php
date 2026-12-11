@@ -4,15 +4,7 @@
     {{-- Encabezado del sistema --}}
     <section class="pt-7 pb-8 overflow-hidden">
         <div class="container-small px-lg-7 px-xxl-3">
-            <nav class="mb-4" aria-label="Ruta">
-                    <ol class="breadcrumb mb-0 fs--1">
-                        <li class="breadcrumb-item"><a href="{{ route('inicio') }}">Inicio</a></li>
-                        <li class="breadcrumb-item"><a href="{{ \App\Support\Sitio::enlaceBloque('sistemas') }}">Software</a></li>
-                        @if ($sistema->categoria)<li class="breadcrumb-item">{{ $sistema->categoria->nombre }}</li>@endif
-                        <li class="breadcrumb-item active" aria-current="page">{{ $sistema->nombre }}</li>
-                    </ol>
-                </nav>
-                <div class="row align-items-center g-6">
+            <div class="row align-items-center g-6">
                     <div class="col-lg-6 text-center text-lg-start">
                         <span class="sgt-icono mb-4"><span class="{{ $sistema->icono }}"></span></span>
                         <h1 class="fs-4 fs-md-5 fs-xl-6 fw-black mb-3">{{ $sistema->nombre }}</h1>
