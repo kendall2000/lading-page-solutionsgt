@@ -2,10 +2,9 @@
 
 @section('contenido')
     {{-- Encabezado del sistema --}}
-    <section class="pb-8 overflow-hidden">
-        <div class="hero-header-container-alternate position-relative">
-            <div class="container-small px-lg-7 px-xxl-3">
-                <nav class="mb-4 pt-6" aria-label="Ruta">
+    <section class="pt-7 pb-8 overflow-hidden">
+        <div class="container-small px-lg-7 px-xxl-3">
+            <nav class="mb-4" aria-label="Ruta">
                     <ol class="breadcrumb mb-0 fs--1">
                         <li class="breadcrumb-item"><a href="{{ route('inicio') }}">Inicio</a></li>
                         <li class="breadcrumb-item"><a href="{{ \App\Support\Sitio::enlaceBloque('sistemas') }}">Software</a></li>
@@ -57,7 +56,6 @@
                         @endif
                     </div>
                 </div>
-            </div>
         </div>
     </section>
 
