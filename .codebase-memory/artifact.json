@@ -1,12 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "465a85103d40df1dfb4edb9734220f959e1f89dc",
-    "indexed_at": "2026-12-29T15:56:16Z",
+    "commit": "3098ca8f495acf270efc78879fff8fb2c2324ed5",
+    "indexed_at": "2026-12-29T16:22:46Z",
     "project": "home-kmoreno-proyectos-lading-page-solutionsgt",
-    "nodes": 5933,
-    "edges": 22084,
-    "original_size": 31588352,
-    "compressed_size": 5370708,
-    "compression_level": 3,
-    "reconcile_basis": "git-clean-head"
+    "nodes": 6063,
+    "edges": 22246,
+    "original_size": 31916032,
+    "compressed_size": 5418758,
+    "compression_level": 3
 }

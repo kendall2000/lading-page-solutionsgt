@@ -1,0 +1,3 @@
+- [Migraciones en producción](produccion-migraciones.md) — cómo migrar en el servidor y la reparación del 2026-11-25
+- [Herramientas de ventas](herramientas-ventas.md) — skills /sales y marketing instaladas en .claude/ (2026-12-14), pendientes
+- [Plan para conseguir clientes](plan-conseguir-clientes.md) — opciones propuestas 2026-12-14, falta que el usuario elija
