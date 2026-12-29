@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "3098ca8f495acf270efc78879fff8fb2c2324ed5",
-    "indexed_at": "2026-12-29T16:22:46Z",
+    "commit": "2d0356476f23cb15aac940f2194af30b59634560",
+    "indexed_at": "2026-12-29T17:04:17Z",
     "project": "home-kmoreno-proyectos-lading-page-solutionsgt",
-    "nodes": 6063,
-    "edges": 22246,
-    "original_size": 31916032,
-    "compressed_size": 5418758,
+    "nodes": 6068,
+    "edges": 22259,
+    "original_size": 31981568,
+    "compressed_size": 5417956,
     "compression_level": 3
 }

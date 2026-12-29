@@ -9,3 +9,4 @@ Exportado antes de formatear la computadora para que cualquier IA o desarrollado
 | 2026-12-14 | [2026-12-14-cee02ac5.md](./2026-12-14-cee02ac5.md) | como funcina lo que instalamos hoy |
 | 2026-12-16 | [2026-12-16-13dec482.md](./2026-12-16-13dec482.md) | que le faltara a mi pagina para llamar la antecion yo creo si la llama pero no se qu edice |
 | 2026-12-29 | [2026-12-29-d3870df7.md](./2026-12-29-d3870df7.md) | sube estos a git tambien. |
+| 2026-12-29 | [2026-12-29-db4c44e2-antigravity.md](./2026-12-29-db4c44e2-antigravity.md) | Respaldo final de conversaciones, MCPs/skills y push a GitHub antes de formatear. |
