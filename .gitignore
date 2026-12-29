@@ -29,3 +29,7 @@ Thumbs.db
 
 # Plantilla Phoenix comprada (pesada y con CONFIG de otro sistema): solo referencia local, nunca al repositorio.
 /public/Plantilla
+
+# Caché de Python de los scripts de las skills
+__pycache__/
+*.pyc
